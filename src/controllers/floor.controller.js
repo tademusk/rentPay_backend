@@ -16,7 +16,13 @@ class FloorController {
         name,
         label,
       } = req.body;
-
+      if (!property_id || !name || !label) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "All fields are required",
+        });
+      }
       const property =
         await Property.findByPk(
           property_id

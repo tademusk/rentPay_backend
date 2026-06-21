@@ -5,9 +5,25 @@ const TenantController =
   require(
     "../controllers/tenant.controller"
   );
+const authMiddleware = require("../middlewares/authMiddleware");
+const uploadFactory = require("../middlewares/upload");
 
 router.post(
   "/",
+  authMiddleware,
+  uploadFactory({
+  folder: "uploads/tenants",
+  type: "both",
+}).fields([
+  {
+    name: "profile_image",
+    maxCount: 1,
+  },
+  {
+    name: "id_card",
+    maxCount: 1,
+  },
+]),
   TenantController.create
 );
 

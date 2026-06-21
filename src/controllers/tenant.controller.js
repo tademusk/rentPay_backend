@@ -9,31 +9,80 @@ class TenantController {
   static async create(req, res) {
     try {
       const {
+        name,
+        phone,
+        email,
+        telegram_username,
+        address,
         unit_id,
       } = req.body;
 
-      const unit =
-        await Unit.findByPk(
-          unit_id
-        );
-
-      if (!unit) {
-        return res.status(404).json({
+      if (!name || !phone) {
+        return res.status(400).json({
           success: false,
-          message:
-            "Unit not found",
+          message: "Name and phone are required",
         });
       }
+      const { Op } = require("sequelize");
+
+      const existingTenant =
+        await Tenant.findOne({
+          where: {
+            added_by: req.user.id,
+            [Op.or]: [
+              { phone },
+              ...(email
+                ? [{ email }]
+                : []),
+            ],
+            is_deleted: false,
+          },
+        });
+
+      if (existingTenant) {
+        return res.status(400).json({
+          success: false,
+          message:
+            existingTenant.phone ===
+              phone
+              ? "Tenant with this phone already exists"
+              : "Tenant with this email already exists",
+        });
+      }
+      const profile =
+        req.files?.profile_image?.[0]
+          ? `/uploads/tenants/${req.files.profile_image[0].filename}`
+          : null;
+
+      const idCardFile = req.files?.id_card?.[0];
+
+      const id_card = idCardFile ? `/uploads/tenants/${idCardFile.filename}` : null;
+
+      const typeOdIdcard = idCardFile ? idCardFile.filename.endsWith('.pdf') : false;
+console.log(req.user
+);
 
       const tenant =
         await Tenant.create({
-          ...req.body,
-          added_by:
-            req.user?.id ||
-            req.body.added_by,
-          added_date:
-            new Date(),
+          name,
+          phone,
+          email,
+          telegram_username,
+          address,
+          profile,
+          id_card,
+          is_pdf_idcard_type: typeOdIdcard,
+          added_by: req.user.id,
+          added_date: new Date(),
         });
+
+      if (unit_id) {
+        const unit =
+          await Unit.findByPk(
+            unit_id
+          );
+
+      }
 
       return res.status(201).json({
         success: true,

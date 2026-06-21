@@ -7,9 +7,10 @@ class UnitController {
   // Create Unit
   static async create(req, res) {
     try {
+      const {size,unit_name ,unit_type ,rent_amount,floor_id}=req.body
       const floor =
         await Floor.findByPk(
-          req.body.floor_id
+        floor_id
         );
 
       if (!floor) {
@@ -19,10 +20,16 @@ class UnitController {
             "Floor not found",
         });
       }
+       if (!unit_name || !unit_type || !rent_amount) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "All fields are required",
+        });
+      }
 
       const unit =
-        await Unit.create(
-          req.body
+        await Unit.create({size,unit_name ,unit_type ,rent_amount,floor_id}
         );
 
       return res.status(201).json({

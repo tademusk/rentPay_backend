@@ -6,16 +6,21 @@ const PropertyController =
     "../controllers/property.controller"
   );
 const authMiddleware = require("../middlewares/authMiddleware");
+const upload = require("../middlewares/upload");
 
 router.post(
   "/",
   authMiddleware,
+ upload({
+  folder: "uploads/properties",
+  type: "image",
+}).single("image"),
   PropertyController.create
 );
 
 router.get(
   "/",
-  PropertyController.getAll
+  PropertyController.getPaginated
 );
 
 router.get(

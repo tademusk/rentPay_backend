@@ -37,12 +37,16 @@ module.exports = (sequelize) => {
         allowNull: true,
       },
 
-      telegram_id: {
+      id_card: {
         type: DataTypes.STRING(100),
-        allowNull: true,
+        allowNull: false,
       },
-
-      address: {
+      is_pdf_idcard_type:{
+        type: DataTypes.BOOLEAN,
+        allowNull: true,
+        defaultValue:true
+      },
+      notes: {
         type: DataTypes.TEXT,
         allowNull: true,
       },
@@ -76,14 +80,10 @@ module.exports = (sequelize) => {
 Tenant.associate = (
   models
 ) => {
-  Tenant.belongsTo(
-    models.Unit,
-    {
-      foreignKey:
-        "unit_id",
-      as: "unit",
-    }
-  );
+    Tenant.hasMany(models.Unit, {
+    foreignKey: "current_tenant_id",
+    as: "units",
+  });
 
   Tenant.belongsTo(
     models.User,

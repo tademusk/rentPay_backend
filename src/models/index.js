@@ -61,7 +61,7 @@ Object.keys(db).forEach(
 
 const syncDB = async () => {
   try {
-    await sequelize.sync({ alter: true });
+    await sequelize.sync({ force: true });
 
 
     // SEED ADMIN USER

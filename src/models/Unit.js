@@ -42,7 +42,7 @@ module.exports = (sequelize) => {
         comment: "Square meters",
       },
 
-      monthly_rent: {
+      rent_amount: {
         type: DataTypes.DECIMAL(12, 2),
         allowNull: false,
       },
@@ -80,14 +80,6 @@ Unit.associate = (
     }
   );
 
-  Unit.hasMany(
-    models.Tenant,
-    {
-      foreignKey:
-        "unit_id",
-      as: "tenants",
-    }
-  );
 };
   return Unit;
 };
