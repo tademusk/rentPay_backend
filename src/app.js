@@ -1,0 +1,73 @@
+// src/app.js
+
+const express = require("express");
+const cors = require("cors");
+
+const app = express();
+
+// Middlewares
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
+app.use(
+  express.json({
+    limit: "10mb",
+  })
+);
+
+app.use(
+  express.urlencoded({
+    extended: true,
+  })
+);
+
+// Health Check
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message:
+      "Rental Management API Running",
+  });
+});
+
+// Routes
+app.use(
+  "/api/auth",
+  require("./routes/auth.routes")
+);
+
+app.use(
+  "/api/users",
+  require("./routes/user.routes")
+);
+app.use(
+  "/api/properties",
+  require("./routes/property.routes")
+);
+
+app.use(
+  "/api/floors",
+  require("./routes/floor.routes")
+);
+
+app.use(
+  "/api/units",
+  require("./routes/unit.routes")
+);
+
+app.use(
+  "/api/tenants",
+  require("./routes/tenant.routes")
+);
+
+// Not Found
+app.use((req, res) => {
+  res.status(404).json({
+    message: "Not Found",
+  });
+});
+
+module.exports = app;
