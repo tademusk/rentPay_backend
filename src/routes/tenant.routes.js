@@ -32,7 +32,11 @@ router.get(
   authMiddleware,
   TenantController.getAll
 );
-
+router.get(
+  "/documents",
+  // authMiddleware,
+  TenantController.getAllDocuments
+);
 router.get(
   "/unit/:unitId",
   TenantController.getByUnit

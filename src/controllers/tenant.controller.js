@@ -225,7 +225,7 @@ class TenantController {
                 "id",
                 "full_name_or_company",
                 "email",
-             
+
               ],
             },
             {
@@ -279,14 +279,14 @@ class TenantController {
           );
 
           const daysRemaining = Math.max(
-        
+
             Math.ceil(
               (endDate - today) /
               (1000 * 60 * 60 * 24)
             )
           );
 
-         return {
+          return {
             leaseId: activeLease.id,
             start_date:
               activeLease.start_date,
@@ -296,10 +296,10 @@ class TenantController {
               activeLease.rent_amount,
             rentT_type:
               activeLease.rent_type,
-            days_remaining:daysRemaining,
+            days_remaining: daysRemaining,
             expiring_soon:
-              daysRemaining <= 60 &&  daysRemaining > 0,
-            expired:daysRemaining <= 0,
+              daysRemaining <= 60 && daysRemaining > 0,
+            expired: daysRemaining <= 0,
           };
         }
       });
@@ -370,7 +370,7 @@ class TenantController {
       //       ["created_at", "DESC"],
       //     ],
       //   });
-const total_rent_amount = leasedUnits?.reduce((sum, unit) => sum + (Number(unit.rent_amount) || 0), 0) || 0;
+      const total_rent_amount = leasedUnits?.reduce((sum, unit) => sum + (Number(unit.rent_amount) || 0), 0) || 0;
       return res.json({
         success: true,
         data: {
@@ -417,6 +417,150 @@ const total_rent_amount = leasedUnits?.reduce((sum, unit) => sum + (Number(unit.
       });
     }
   }
+static async getAllDocuments(req, res) {
+  try {
+    const tenants = await Tenant.findAll({
+      where: {
+        is_deleted: false,
+        // added_by: req.user.id
+      },
+      include: [
+        {
+          model: Document,
+          as: "document",
+          attributes: [
+            "id",
+            "file_url",
+            "media_type",
+         
+          ],
+        },
+        {
+          model: Lease,
+          as: "leases",
+          include: [
+            {
+              model: Document,
+              as: "document",
+              attributes: [
+                "id",
+                "file_url",
+                "media_type",
+              
+              ],
+            },
+            {
+              model: Unit,
+              as: "unit",
+              attributes: [
+                "id",
+                "unit_name",
+              ],
+              include: [
+                {
+                  model: Floor,
+                  as: "floor",
+                  attributes: [
+                    "id",
+                    "name",
+                  ],
+                  include: [
+                    {
+                      model: Property,
+                      as: "property",
+                      attributes: [
+                        "id",
+                        "name",
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      order: [["created_at", "DESC"]],
+    });
+
+    const data = tenants.map(
+      (tenant) => ({
+        tenant: {
+          id: tenant.id,
+          name: tenant.name,
+          profile: tenant.profile,
+          phone: tenant.phone,
+          email: tenant.email,
+          payment_code:
+            tenant.payment_code,
+
+          id_document:
+            tenant.document
+              ? {
+                  id:
+                    tenant.document.id,
+                  file_url:
+                    tenant.document
+                      .file_url,
+                  media_type:
+                    tenant.document
+                      .media_type,
+                 
+                }
+              : null,
+        },
+
+        lease_documents:
+          tenant.leases.map(
+            (lease) => ({
+              lease_id:
+                lease.id,
+
+              property_name:
+                lease.unit?.floor
+                  ?.property
+                  ?.name,
+
+              floor_name:
+                lease.unit?.floor
+                  ?.name,
+
+              unit_name:
+                lease.unit
+                  ?.unit_name,
+
+              document:
+                lease.document
+                  ? {
+                      id:
+                        lease.document
+                          .id,
+                      file_url:
+                        lease.document
+                          .file_url,
+                      media_type:
+                        lease.document
+                          .media_type,
+                      
+                    }
+                  : null,
+            })
+          ),
+      })
+    );
+
+    return res.json({
+      success: true,
+      count: data.length,
+      data,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+}
   // Get Tenants By Unit
   static async getByUnit(
     req,
@@ -548,6 +692,89 @@ const total_rent_amount = leasedUnits?.reduce((sum, unit) => sum + (Number(unit.
         success: true,
         message:
           "Tenant restored",
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message:
+          error.message,
+      });
+    }
+  }
+
+  static async getTenantsDocument(req, res) {
+    try {
+      const tenant = await Tenant.findByPk(
+        req.params.id,
+        {
+          include: [
+            {
+              model: Document,
+              as: "documents",
+            },
+          ],
+        }
+      );
+
+      if (!tenant) {
+        return res.status(404).json({
+          success: false,
+          message: "Tenant not found",
+        });
+      }
+
+      const today = new Date();
+
+      const activeLeases =
+        await Lease.count({
+          where: {
+            tenant_id: tenant.id,
+            start_date: {
+              [Op.lte]: today,
+            },
+            end_date: {
+              [Op.gte]: today,
+            },
+          },
+        });
+
+      const thirtyDays = new Date();
+      thirtyDays.setDate(
+        thirtyDays.getDate() + 30
+      );
+
+      const expiringSoon =
+        await Lease.count({
+          where: {
+            tenant_id: tenant.id,
+            end_date: {
+              [Op.between]: [
+                today,
+                thirtyDays,
+              ],
+            },
+          },
+        });
+
+      return res.json({
+        success: true,
+        data: {
+          ...tenant.toJSON(),
+
+          documents: {
+            profile:
+              tenant.profile,
+            id_card:
+              tenant.id_card,
+          },
+
+          stats: {
+            active_leases:
+              activeLeases,
+            expiring_soon:
+              expiringSoon,
+          },
+        },
       });
     } catch (error) {
       return res.status(500).json({

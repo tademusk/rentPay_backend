@@ -78,11 +78,18 @@ class UnitController {
     res
   ) {
     try {
+      const query=req.query
+      console.log({...query}, req.params.floorId,);
+      
+    
+      
       const units =
         await Unit.findAll({
           where: {
             floor_id:
               req.params.floorId,
+              is_vacant:Boolean(query.is_vacant)
+              
           },
           order: [
             ["unit_name", "ASC"],
