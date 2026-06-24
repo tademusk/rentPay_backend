@@ -51,6 +51,12 @@ app.use(
   "/api/users",
   require("./routes/user.routes")
 );
+
+
+app.use(
+  "/api/leases",
+  require("./routes/lease.route")
+);
 app.use(
   "/api/properties",
   require("./routes/property.routes")

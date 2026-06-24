@@ -279,11 +279,9 @@ class PropertyController {
   property.floors?.forEach((floor) => {
     floor.units?.forEach((unit) => {
       totalUnits++;
+console.log(unit );
 
-      const occupied =
-        unit.status === "occupied" ||
-        unit.current_tenant_id;
-
+      const occupied = !unit.is_vacant 
       if (occupied) {
         occupiedUnits++;
       }

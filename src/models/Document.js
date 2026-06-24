@@ -12,27 +12,7 @@ module.exports = (sequelize) => {
             DataTypes.UUIDV4,
           primaryKey: true,
         },
-
-        tenant_id:{
-            type:DataTypes.UUID,
-            allowNull:true
-        },
-          
-
-        lease_id:{
-            type:DataTypes.UUID,
-            allowNull:true
-        },
-
-        type: {
-          type:
-            DataTypes.ENUM(
-              "id_card",
-              "lease_agreement"
-            ),
-        },
-
-        media_type: {
+          media_type: {
           type:
             DataTypes.ENUM(
               "photo",
@@ -40,8 +20,6 @@ module.exports = (sequelize) => {
             ),
         },
 
-        name:
-          DataTypes.STRING,
 
         file_url:
           DataTypes.TEXT,
@@ -63,28 +41,6 @@ module.exports = (sequelize) => {
         timestamps: true,
       }
     );
-
-  Document.associate = (
-    models
-  ) => {
-    Document.belongsTo(
-      models.Tenant,
-      {
-        foreignKey:
-          "tenant_id",
-        as: "tenant",
-      }
-    );
-
-    Document.belongsTo(
-      models.Lease,
-      {
-        foreignKey:
-          "lease_id",
-        as: "lease",
-      }
-    );
-  };
-
+    
   return Document;
 };

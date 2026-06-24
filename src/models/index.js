@@ -43,6 +43,18 @@ db.Tenant = require(
   DataTypes
 );
   
+db.Document = require(
+  "./Document"
+)(
+  sequelize,
+  DataTypes
+);
+db.Lease = require(
+  "./Lease"
+)(
+  sequelize,
+  DataTypes
+);
 Object.keys(db).forEach(
   (modelName) => {
     if (
@@ -61,8 +73,7 @@ Object.keys(db).forEach(
 
 const syncDB = async () => {
   try {
-    await sequelize.sync({ force: true });
-
+    await sequelize.sync({ alter: true });
 
     // SEED ADMIN USER
     // --------------------

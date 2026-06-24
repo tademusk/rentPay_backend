@@ -29,6 +29,7 @@ router.post(
 
 router.get(
   "/",
+  authMiddleware,
   TenantController.getAll
 );
 

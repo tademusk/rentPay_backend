@@ -21,7 +21,7 @@ module.exports = (sequelize) => {
         allowNull: false,
       },
 
-      contract_document_id: {
+      document_id: {
         type: DataTypes.UUID,
         allowNull: true,
       },
@@ -63,10 +63,15 @@ module.exports = (sequelize) => {
         type: DataTypes.ENUM(
           "active",
           "completed",
-          "terminated"
+          "terminated",
+          "renewaled"
         ),
         defaultValue:
           "active",
+      },
+      old_lease_id: {
+        type: DataTypes.UUID,
+        allowNull: true,
       },
     },
     {
@@ -87,6 +92,15 @@ module.exports = (sequelize) => {
         as: "unit",
       }
     );
+    Lease.belongsTo(models.Lease, {
+      foreignKey: "old_lease_id",
+      as: "oldLease",
+    });
+
+    Lease.hasMany(models.Lease, {
+      foreignKey: "old_lease_id",
+      as: "renewals",
+    });
 
     Lease.belongsTo(
       models.Tenant,
@@ -101,8 +115,8 @@ module.exports = (sequelize) => {
       models.Document,
       {
         foreignKey:
-          "contract_document_id",
-        as: "contract",
+          "document_id",
+        as: "document",
       }
     );
 
