@@ -5,10 +5,10 @@ const cors = require("cors");
 
 const app = express();
 
-// Middlewares
+// Middlewares — allow all origins for dev (ngrok + localhost)
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: true,
     credentials: true,
   })
 );
